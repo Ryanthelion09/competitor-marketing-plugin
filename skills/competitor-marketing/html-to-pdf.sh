@@ -2,8 +2,17 @@
 # Convert an HTML file to PDF using whatever converter is available.
 # Usage: html-to-pdf.sh input.html output.pdf
 set -u
+if [ "$#" -lt 2 ]; then
+  echo "usage: html-to-pdf.sh input.html output.pdf" >&2; exit 2
+fi
 IN="$1"; OUT="$2"
-ABS_IN="$(cd "$(dirname "$IN")" && pwd)/$(basename "$IN")"
+# Guard against the false-success case: Chrome will happily render its "file not found" error
+# page into a valid, non-empty PDF, so the input MUST be verified before conversion.
+if [ ! -r "$IN" ] || [ ! -s "$IN" ]; then
+  echo "ERROR: input HTML missing, unreadable, or empty: $IN" >&2; exit 2
+fi
+ABS_DIR="$(cd "$(dirname "$IN")" 2>/dev/null && pwd)" || { echo "ERROR: input directory missing: $IN" >&2; exit 2; }
+ABS_IN="$ABS_DIR/$(basename "$IN")"
 
 for APP in \
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
@@ -22,7 +31,11 @@ if command -v wkhtmltopdf >/dev/null 2>&1; then
 fi
 
 if command -v pandoc >/dev/null 2>&1; then
-  if pandoc "$ABS_IN" -o "$OUT" >/dev/null 2>&1 && [ -s "$OUT" ]; then echo "converted with: pandoc"; exit 0; fi
+  if pandoc "$ABS_IN" -o "$OUT" >/dev/null 2>&1 && [ -s "$OUT" ]; then
+    echo "converted with: pandoc"
+    echo "note: pandoc PDFs may not preserve clickable links — for guaranteed clickable links, open the .html and Print -> Save as PDF" >&2
+    exit 0
+  fi
 fi
 
 if python3 -c "import weasyprint" >/dev/null 2>&1; then

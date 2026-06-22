@@ -22,11 +22,15 @@ text = open(SRC).read()
 def inline(s):
     # Escape first; html.escape only touches & < > so [](), markdown markers survive intact.
     s = html_mod.escape(s, quote=False)
+    # Inline code spans `like this` -> <code> (run before the other inline subs).
+    s = re.sub(r"`([^`]+?)`", r"<code>\1</code>", s)
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
     s = re.sub(r"(?<!\*)\*([^*]+?)\*(?!\*)", r"<em>\1</em>", s)
     # Markdown links [text](url) -> anchor. Run before bare-URL autolinking so the
     # URL inside () is consumed here and not double-wrapped below.
-    s = re.sub(r"\[([^\]]+?)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', s)
+    # Allow one level of balanced parentheses inside the URL (e.g. Wikipedia _(company) pages,
+    # report URLs ending in (2026)) so the link is not truncated at the first ')'.
+    s = re.sub(r"\[([^\]]+?)\]\((https?://(?:[^()\s]|\([^()\s]*\))*)\)", r'<a href="\2">\1</a>', s)
     # Bare URLs -> anchor, but not ones already inside an href="..." (guarded by the
     # lookbehind on the quote). Trailing sentence punctuation is left outside the link.
     s = re.sub(
@@ -66,7 +70,10 @@ while i < len(lines):
         for r in raw:
             if re.match(r"^\|[\s:|-]+\|$", r):
                 continue
-            parsed.append([c.strip() for c in r.strip().strip("|").split("|")])
+            # Split on UNESCAPED pipes only, then unescape "\|" -> "|", so a literal pipe inside a
+            # cell (e.g. a one-line summary or a title) does not over-split the row into extra columns.
+            cells = re.split(r"(?<!\\)\|", r.strip().strip("|"))
+            parsed.append([c.strip().replace("\\|", "|") for c in cells])
         body.append("<table>")
         if parsed:
             body.append("<tr>" + "".join(f"<th>{inline(c)}</th>" for c in parsed[0]) + "</tr>")
@@ -147,6 +154,7 @@ td.group { font-weight: 700; background: #eef2fa; }
 tr:nth-child(even) td.group { background: #e6ecf8; }
 hr { border: none; border-top: 1px solid #c9d4ea; margin: 16px 0; }
 strong { color: #0f2557; }
+code { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 0.92em; background: #eef2fa; padding: 0 3px; border-radius: 3px; }
 @media print { body { padding: 0; } h2, h3 { page-break-after: avoid; } table { page-break-inside: auto; } tr { page-break-inside: avoid; } }
 """
 
