@@ -1,0 +1,6 @@
+# Per-user state written by the skill at runtime — never published
+.output-location
+skills/competitor-marketing/.output-location
+
+# OS / editor cruft
+.DS_Store

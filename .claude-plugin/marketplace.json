@@ -1,0 +1,14 @@
+{
+  "name": "kai-marketing-tools",
+  "owner": {
+    "name": "Ryan Parimi",
+    "email": "ryan.parimi@kai.security"
+  },
+  "plugins": [
+    {
+      "name": "competitor-marketing",
+      "source": "./",
+      "description": "Tracks the latest marketing activity of AI cybersecurity competitors: live blog/newsroom sweeps plus third-party media coverage, adversarially date/link-verified, rendered as a dated PDF + HTML report with publication dates and embedded links."
+    }
+  ]
+}

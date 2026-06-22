@@ -1,0 +1,10 @@
+{
+  "name": "competitor-marketing",
+  "version": "1.0.0",
+  "description": "Tracks the latest marketing activity of AI cybersecurity competitors: live blog/newsroom sweeps plus third-party media coverage, adversarially date/link-verified, rendered as a dated PDF + HTML report with publication dates and embedded links.",
+  "author": {
+    "name": "Ryan Parimi",
+    "email": "ryan.parimi@kai.security"
+  },
+  "keywords": ["competitive-analysis", "marketing", "media-monitoring", "security", "workflow"]
+}
